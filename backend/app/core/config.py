@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     db_host:str
     db_name:str
 
+    jwt_secret_key: str
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 15
+
 
     model_config = SettingsConfigDict(
         env_file=BACKEND_DIR/".env",
