@@ -1,122 +1,109 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+
+import { useEffect, useState } from "react";
 
 function App() {
-  const [count, setCount] = useState(0)
+
+  // Store the response received from FastAPI
+  const [backendData, setBackendData] = useState(null);
+
+  // Track whether the request is running
+  const [loading, setLoading] = useState(true);
+
+  // Store errors if the request fails
+  const [error, setError] = useState(null);
+
+
+  // Get backend URL from frontend/.env
+  const API_URL = import.meta.env.VITE_API_BASE_URL;
+
+
+  // Execute the API request when component loads
+  useEffect(() => {
+
+    async function fetchBackendData() {
+
+      try {
+
+        setLoading(true);
+        setError(null);
+
+        // Send GET request to FastAPI
+        const response = await fetch(
+          `${API_URL}/api/health`
+        );
+
+        // Check HTTP response status
+        if (!response.ok) {
+          throw new Error("Backend request failed");
+        }
+
+        // Convert JSON response into JavaScript object
+        const result = await response.json();
+
+        // Store the response in React state
+        setBackendData(result);
+
+      } catch (err) {
+
+        // Handle request errors
+        setError(err.message);
+
+      } finally {
+
+        // Stop loading indicator
+        setLoading(false);
+
+      }
+    }
+
+    fetchBackendData();
+
+  }, []);
+
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+    <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+
+      <div className="text-center space-y-5 p-8">
+
+        <p className="text-blue-400 tracking-widest">
+          SPORTS GUARDIAN
+        </p>
+
+        <h1 className="text-4xl font-bold">
+          Backend Connection
+        </h1>
+
+        {loading && (
+          <p className="text-yellow-400">
+            Connecting to backend...
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+        )}
 
-      <div className="ticks"></div>
+        {backendData && (
+          <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+            <p className="text-green-400 font-semibold">
+              Backend connected successfully!
+            </p>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+            <pre className="text-left text-sm text-slate-300 mt-4">
+              {JSON.stringify(backendData, null, 2)}
+            </pre>
+
+          </div>
+        )}
+
+        {error && (
+          <p className="text-red-400">
+            Connection failed: {error}
+          </p>
+        )}
+
+      </div>
+
+    </main>
+  );
 }
 
-export default App
+export default App;
